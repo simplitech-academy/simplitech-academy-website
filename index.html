@@ -1664,7 +1664,7 @@ body.dialog-open{overflow:hidden}
   var FORM_ENDPOINT='https://api.web3forms.com/submit';
   var FORM_KEY='24637163-f880-4ee2-9766-bf869523aca0';
   var SUPA_URL='https://vrgwrcvsgttbniezbyus.supabase.co';  /* Supabase project URL, see supabase/README.md */
-  var SUPA_KEY='';  /* Supabase anon (public) key */
+  var SUPA_KEY='sb_publishable_etUWY_W8_FlQZAn2Y-sg1w_2VzGtC-a';  /* Supabase anon (public) key */
   var BOOKING_URL='https://calendly.com/cloudedsimply/30min';
   var routes={
     home:['home',null],
@@ -2748,7 +2748,7 @@ body.dialog-open{overflow:hidden}
       libP=new Promise(function(res,rej){
         if(window.supabase){res();return;}
         var s=document.createElement('script');
-        s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+        s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
         s.onload=res;s.onerror=function(){libP=null;rej(new Error('Could not load the sign-in service. Please check your connection and try again.'));};
         document.head.appendChild(s);
       }).then(function(){

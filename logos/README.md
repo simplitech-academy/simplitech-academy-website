@@ -10,6 +10,11 @@ look best in the 26 px slot.
 
 Expected file names:
 
-aws.svg, azure.svg, googlecloud.svg, docker.svg, kubernetes.svg, helm.svg,
+aws.png (added), azure.svg, googlecloud.svg, docker.svg, kubernetes.svg, helm.svg,
 terraform.svg, ansible.svg, githubactions.svg, gitlab.svg, jenkins.svg,
 argocd.svg, prometheus.svg, grafana.svg, linux.svg, git.svg, bash.svg, python.svg
+
+Where logos appear when a file exists: the technology tiles, the AWS, Azure and
+Google Cloud course cards and certification cards, and the vendor badge on each
+cloud course page. Both `.svg` and `.png` work (the site tries `.svg` first).
+Only `aws`, `azure` and `googlecloud` are used outside the tiles.

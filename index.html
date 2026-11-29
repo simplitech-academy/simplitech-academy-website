@@ -435,6 +435,10 @@ a.course-name:hover,a.course-name:focus-visible{text-decoration:underline;text-d
 .acc-bub{max-width:min(520px,88%);padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);white-space:pre-wrap;overflow-wrap:anywhere}
 .acc-bub.me{justify-self:end;background:var(--surface-2)}
 .acc-bub small{display:block;margin-top:4px;color:var(--muted);font-size:.78rem}
+.acc-oauth{display:grid;gap:10px;margin:0 0 4px}
+.acc-oauth .btn{width:100%;justify-content:center}
+.acc-or{display:flex;align-items:center;gap:12px;margin:14px 0;color:var(--muted);font:500 11.5px var(--font-mono);letter-spacing:.1em;text-transform:uppercase}
+.acc-or::before,.acc-or::after{content:"";flex:1;height:1px;background:var(--line)}
 .acc-note{margin:16px 0 0;color:var(--muted);font-size:.9rem}
 @media (max-width:880px){.login-btn{display:none}.nav .nav-login{display:block;font-weight:600}}
 a.course-name:hover::after,a.course-name:focus-visible::after{opacity:1}
@@ -2762,7 +2766,7 @@ body.dialog-open{overflow:hidden}
       for(var i=0;i<els.length;i++){els[i].textContent=session?'My account':'Log in';}
     }
     function stop(){if(timer){clearInterval(timer);timer=null;}}
-    function name(){var u=session&&session.user;return (u&&u.user_metadata&&u.user_metadata.full_name)||(u&&u.email?u.email.split('@')[0]:'');}
+    function name(){var u=session&&session.user;return (u&&u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||(u&&u.email?u.email.split('@')[0]:'');}
     function field(label,nm,type,extra){
       var l=cel('label',null,label);var i=cel('input');i.name=nm;i.type=type||'text';
       if(extra){for(var k in extra){i.setAttribute(k,extra[k]);}}
@@ -2792,6 +2796,23 @@ body.dialog-open{overflow:hidden}
       if(!session){return authView();}
       dashView();
     }
+    var PROV=[['google','Google'],['linkedin_oidc','LinkedIn'],['github','GitHub'],['azure','Microsoft']],provP=null;
+    function enabledProviders(){
+      if(!provP){provP=fetch(SUPA_URL+'/auth/v1/settings',{headers:{apikey:SUPA_KEY}}).then(function(r){return r.json();}).then(function(j){var ex=(j&&j.external)||{};return PROV.filter(function(p){return ex[p[0]];});}).catch(function(){return [];});}
+      return provP;
+    }
+    function oauthRow(card,beforeEl,msg){
+      var box=cel('div');card.insertBefore(box,beforeEl);
+      enabledProviders().then(function(list){
+        if(!list.length||!box.parentNode){return;}
+        var wrap=cel('div','acc-oauth');
+        list.forEach(function(p){
+          var b=cel('button','btn btn-ghost','Continue with '+p[1]);b.type='button';
+          b.addEventListener('click',function(){b.disabled=true;sb.auth.signInWithOAuth({provider:p[0],options:{redirectTo:back()}}).then(function(r){if(r&&r.error){b.disabled=false;say(msg,'Could not start sign in with '+p[1]+'. Please try again.',true);}});});
+          wrap.appendChild(b);});
+        box.appendChild(wrap);box.appendChild(cel('div','acc-or','or use email'));
+      });
+    }
     function authView(){
       head(mode==='signup'?'Create your account':mode==='forgot'?'Reset your password':'Log in','Access your courses, material, invoices and messages.');
       var card=cel('div','acc-card');
@@ -2818,6 +2839,7 @@ body.dialog-open{overflow:hidden}
         btn=cel('button','btn btn-primary','Log in');
       }
       btn.type='submit';f.appendChild(btn);f.appendChild(m);card.appendChild(f);
+      if(mode!=='forgot'){oauthRow(card,f,m);}
       var links=cel('div','acc-links');
       if(mode==='login'){var fb=cel('button','acc-link','Forgot your password?');fb.type='button';fb.addEventListener('click',function(){mode='forgot';render();});links.appendChild(fb);}
       if(mode==='forgot'){var bb=cel('button','acc-link','Back to log in');bb.type='button';bb.addEventListener('click',function(){mode='login';render();});links.appendChild(bb);}

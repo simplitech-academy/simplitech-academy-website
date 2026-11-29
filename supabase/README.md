@@ -27,3 +27,11 @@ The Log in page shows a "Continue with ..." button for each provider you enable 
    - GitHub: GitHub, Settings, Developer settings, OAuth Apps.
    - Microsoft: Azure portal, Microsoft Entra ID, App registrations.
 3. Paste the provider's Client ID and Secret into Supabase, enable the provider and save. Reload the Log in page and the button appears.
+
+## Emails (confirmation and welcome)
+
+Supabase's built-in email sender only delivers to your own team members, so learners get nothing until you set up your own sender.
+
+1. **Sender:** create a Resend account, add and verify your domain, create an API key. In Supabase, Authentication, Emails, SMTP Settings: enable custom SMTP with host `smtp.resend.com`, port `465`, username `resend`, password = the API key, sender `no-reply@your-domain`.
+2. **Confirmation email (email sign-ups):** Authentication, Emails, Templates, "Confirm sign up". Edit the subject and text. Keep `{{ .ConfirmationURL }}`.
+3. **Welcome email (Google, LinkedIn and other social sign-ups):** these are verified by the provider, so Supabase sends no email. Deploy `functions/welcome-email` (Edge Functions, Deploy a new function, paste `index.ts`). Add secrets `RESEND_API_KEY`, `MAIL_FROM` (for example `Simplitech Academy <no-reply@your-domain>`) and `WEBHOOK_SECRET` (any long random string). Turn off JWT verification for this function; it checks the secret itself. Then add a Database Webhook (Integrations, Database Webhooks) on `public.profiles`, event INSERT, type HTTP Request, to the function URL, with header `x-webhook-secret` set to the same secret.

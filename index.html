@@ -2897,7 +2897,7 @@ body.dialog-open{overflow:hidden}
     var STATUS={requested:'Awaiting confirmation',active:'Active',completed:'Completed',cancelled:'Cancelled'};
     var KIND={elearning:'play',github:'code',lab:'flask',other:'download'};
     function coursesTab(pane){
-      return Promise.all([sb.from('enrollments').select('course_slug,status,start_date,created_at').order('created_at',{ascending:false}),sb.from('materials').select('course_slug,title,kind,url,sort').order('sort',{ascending:true}),loadCourses()]).then(function(r){
+      return Promise.all([sb.from('enrollments').select('course_slug,status,start_date,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}),sb.from('materials').select('course_slug,title,kind,url,sort').order('sort',{ascending:true}),loadCourses()]).then(function(r){
         if(r[0].error){throw r[0].error;}
         var en=r[0].data||[],mats=(r[1].data)||[];
         if(!en.length){empty(pane,'brief','No courses yet','When you enroll, your course appears here with its e-learning material, GitHub repository and labs.','Browse courses','#courses');return;}
@@ -2919,7 +2919,7 @@ body.dialog-open{overflow:hidden}
       });
     }
     function invoicesTab(pane){
-      return sb.from('invoices').select('number,description,amount_cents,currency,status,issued_at,pdf_path').order('issued_at',{ascending:false}).then(function(r){
+      return sb.from('invoices').select('number,description,amount_cents,currency,status,issued_at,pdf_path').eq('user_id',session.user.id).order('issued_at',{ascending:false}).then(function(r){
         if(r.error){throw r.error;}
         var rows=r.data||[];
         if(!rows.length){empty(pane,'chart','No invoices yet','Your invoices appear here after you enroll.');return;}
@@ -2949,7 +2949,7 @@ body.dialog-open{overflow:hidden}
       var f=cel('form','cform');var ta=cel('textarea');ta.name='message';ta.setAttribute('aria-label','Your message');ta.maxLength=4000;ta.required=true;f.appendChild(ta);
       var btn=cel('button','btn btn-primary','Send message');btn.type='submit';f.appendChild(btn);var m=msgEl();f.appendChild(m);card.appendChild(f);pane.appendChild(card);
       function load(){
-        return sb.from('messages').select('id,sender,body,created_at').order('created_at',{ascending:true}).limit(200).then(function(r){
+        return sb.from('messages').select('id,sender,body,created_at').eq('user_id',session.user.id).order('created_at',{ascending:true}).limit(200).then(function(r){
           if(r.error){throw r.error;}thread.textContent='';
           if(!r.data.length){thread.appendChild(cel('p','acc-muted','No messages yet.'));return;}
           r.data.forEach(function(x){var b=cel('div','acc-bub'+(x.sender==='learner'?' me':''),x.body);b.appendChild(cel('small',null,(x.sender==='learner'?'You':'Simplitech Academy')+' - '+new Date(x.created_at).toLocaleString()));thread.appendChild(b);});
